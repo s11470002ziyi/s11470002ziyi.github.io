@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>悠然山海 · 花東民宿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sand:       #f5f0e8;
+      --warm-white: #fdfaf5;
+      --stone:      #c8b89a;
+      --earth:      #8b6f47;
+      --deep:       #3d2b1f;
+      --forest:     #4a5e4a;
+      --ocean:      #4a7c8e;
+      --text:       #2c2018;
+      --muted:      #8a7560;
+      --nav-h:      72px;
+      --trans:      0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: var(--warm-white);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--sand); }
+    ::-webkit-scrollbar-thumb { background: var(--stone); border-radius: 3px; }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw;
+      background: rgba(253,250,245,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200,184,154,0.35);
+      transition: box-shadow var(--trans);
+    }
+    nav.scrolled { box-shadow: 0 4px 24px rgba(61,43,31,0.08); }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem; font-weight: 400; letter-spacing: 0.04em;
+      color: var(--deep); cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; line-height: 1.15;
+    }
+    .logo span { font-size: 0.68rem; letter-spacing: 0.22em; color: var(--muted); font-family: 'Noto Sans TC', sans-serif; font-weight: 300; text-transform: uppercase; }
+
+    .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+    .nav-links li a {
+      font-size: 0.82rem; letter-spacing: 0.16em; color: var(--muted);
+      text-decoration: none; font-weight: 400; font-family: 'Noto Sans TC', sans-serif;
+      position: relative; padding-bottom: 3px;
+      transition: color var(--trans);
+    }
+    .nav-links li a::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 100%;
+      height: 1px; background: var(--earth);
+      transition: right var(--trans);
+    }
+    .nav-links li a:hover,
+    .nav-links li a.active { color: var(--earth); }
+    .nav-links li a.active::after,
+    .nav-links li a:hover::after { right: 0; }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background:none; border:none; }
+    .hamburger span { display: block; width: 24px; height: 1.5px; background: var(--deep); transition: var(--trans); }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    .mobile-menu {
+      position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 99;
+      background: rgba(253,250,245,0.97); backdrop-filter: blur(16px);
+      padding: 1.5rem 5vw 2rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+      border-bottom: 1px solid rgba(200,184,154,0.3);
+      transform: translateY(-110%);
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .mobile-menu.open { transform: translateY(0); }
+    .mobile-menu a {
+      font-size: 1rem; letter-spacing: 0.12em; color: var(--deep);
+      text-decoration: none; font-family: 'Noto Serif TC', serif;
+      padding: 0.5rem 0; border-bottom: 1px solid rgba(200,184,154,0.25);
+      cursor: pointer;
+    }
+
+    /* ─── PAGE WRAPPER ─── */
+    .page-wrap { padding-top: var(--nav-h); min-height: 100vh; }
+
+    /* ─── TRANSITIONS ─── */
+    .fade-enter-active { transition: opacity 0.45s ease, transform 0.45s ease; }
+    .fade-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
+    .fade-enter-from { opacity: 0; transform: translateY(18px); }
+    .fade-leave-to   { opacity: 0; transform: translateY(-10px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; height: calc(100vh - var(--nav-h));
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(74,124,142,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 20% 70%, rgba(74,94,74,0.14) 0%, transparent 55%),
+        linear-gradient(175deg, #ede6da 0%, #cfc3b0 50%, #b5c8c5 100%);
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute; width: 520px; height: 520px;
+      border-radius: 50%;
+      border: 1px solid rgba(200,184,154,0.3);
+      top: 50%; left: 60%; transform: translate(-50%,-50%);
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute; width: 340px; height: 340px;
+      border-radius: 50%;
+      border: 1px solid rgba(200,184,154,0.2);
+      top: 50%; left: 60%; transform: translate(-50%,-50%);
+    }
+
+    .hero-content {
+      position: relative; text-align: center; z-index: 1;
+      animation: heroFadeIn 1.2s ease both;
+    }
+    @keyframes heroFadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-size: 0.72rem; letter-spacing: 0.32em; color: var(--muted);
+      font-family: 'Noto Sans TC', sans-serif; font-weight: 300;
+      margin-bottom: 1.2rem;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.2rem, 8vw, 6.5rem);
+      font-weight: 300; line-height: 1.05;
+      color: var(--deep); letter-spacing: 0.02em;
+      margin-bottom: 0.5rem;
+    }
+    .hero-title em { font-style: italic; color: var(--earth); }
+    .hero-sub {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(0.9rem, 2vw, 1.1rem); font-weight: 300;
+      color: var(--muted); margin-bottom: 2.5rem; letter-spacing: 0.06em;
+    }
+    .btn-primary {
+      display: inline-block; padding: 0.85rem 2.4rem;
+      border: 1px solid var(--earth); color: var(--earth);
+      font-size: 0.8rem; letter-spacing: 0.22em;
+      font-family: 'Noto Sans TC', sans-serif; font-weight: 400;
+      cursor: pointer; background: transparent;
+      transition: background var(--trans), color var(--trans);
+    }
+    .btn-primary:hover { background: var(--earth); color: var(--warm-white); }
+    .btn-solid {
+      display: inline-block; padding: 0.85rem 2.4rem;
+      background: var(--earth); color: var(--warm-white);
+      font-size: 0.8rem; letter-spacing: 0.22em;
+      font-family: 'Noto Sans TC', sans-serif; font-weight: 400;
+      cursor: pointer; border: 1px solid var(--earth);
+      transition: background var(--trans);
+    }
+    .btn-solid:hover { background: var(--deep); border-color: var(--deep); }
+
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      font-size: 0.68rem; letter-spacing: 0.22em; color: var(--muted);
+      animation: bounce 2s ease infinite;
+    }
+    .hero-scroll::after {
+      content: ''; display: block; width: 1px; height: 40px; background: var(--stone);
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section { padding: 6rem 5vw; }
+    .section-label {
+      font-size: 0.68rem; letter-spacing: 0.32em; color: var(--stone);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-label::before { content: ''; flex: 0 0 40px; height: 1px; background: var(--stone); }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 400; line-height: 1.2;
+      color: var(--deep); margin-bottom: 1rem;
+    }
+    .section-desc {
+      font-size: 0.92rem; color: var(--muted); line-height: 1.9; max-width: 540px;
+    }
+
+    /* ─── ROOMS ─── */
+    .rooms-intro { max-width: 700px; margin-bottom: 4rem; }
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .room-card {
+      background: var(--sand); overflow: hidden;
+      transition: transform var(--trans), box-shadow var(--trans);
+      cursor: pointer;
+    }
+    .room-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(61,43,31,0.12); }
+    .room-img { height: 220px; overflow: hidden; }
+    .room-img-inner {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+      transition: transform 0.6s ease;
+    }
+    .room-card:hover .room-img-inner { transform: scale(1.08); }
+    .room-body { padding: 1.8rem; }
+    .room-type { font-size: 0.68rem; letter-spacing: 0.24em; color: var(--stone); margin-bottom: 0.7rem; }
+    .room-name {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.25rem; font-weight: 500; color: var(--deep); margin-bottom: 0.6rem;
+    }
+    .room-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.2rem; }
+    .room-price { display: flex; align-items: baseline; gap: 0.4rem; }
+    .price-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem; font-weight: 400; color: var(--earth);
+    }
+    .price-unit { font-size: 0.75rem; color: var(--muted); }
+    .room-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+    .tag { font-size: 0.7rem; padding: 0.2rem 0.7rem; border: 1px solid rgba(200,184,154,0.5); color: var(--muted); }
+
+    /* ─── ABOUT STRIP ─── */
+    .about-strip {
+      background: var(--deep); color: var(--sand);
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+    .about-text {
+      padding: 5rem 5vw; display: flex; flex-direction: column; justify-content: center;
+    }
+    .about-visual {
+      background: linear-gradient(135deg, var(--forest) 0%, #2d3d2d 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 6rem; min-height: 360px; position: relative; overflow: hidden;
+    }
+    .about-visual::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 21px);
+    }
+    .stats-row { display: flex; gap: 2.5rem; margin-top: 2.5rem; flex-wrap: wrap; }
+    .stat { display: flex; flex-direction: column; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 300; color: var(--stone); line-height: 1; }
+    .stat-label { font-size: 0.72rem; letter-spacing: 0.12em; color: rgba(245,240,232,0.5); margin-top: 0.3rem; }
+
+    /* ─── FACILITIES ─── */
+    .fac-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5px; background: rgba(200,184,154,0.25);
+    }
+    .fac-item {
+      background: var(--warm-white); padding: 2.5rem 2rem;
+      display: flex; flex-direction: column; gap: 1rem;
+      transition: background var(--trans);
+      position: relative; overflow: hidden;
+    }
+    .fac-item::before {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 100%;
+      height: 2px; background: var(--earth);
+      transition: right 0.5s ease;
+    }
+    .fac-item:hover { background: var(--sand); }
+    .fac-item:hover::before { right: 0; }
+    .fac-icon { font-size: 2.2rem; }
+    .fac-name { font-family: 'Noto Serif TC', serif; font-size: 1.05rem; font-weight: 500; color: var(--deep); }
+    .fac-desc { font-size: 0.83rem; color: var(--muted); line-height: 1.75; }
+    .fac-highlight { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+    .fac-tag { font-size: 0.68rem; padding: 0.15rem 0.6rem; background: rgba(139,111,71,0.1); color: var(--earth); }
+
+    /* ─── CONTACT ─── */
+    .contact-wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 5vw; align-items: start; }
+    .contact-info { position: sticky; top: calc(var(--nav-h) + 2rem); }
+    .info-group { margin-bottom: 2.5rem; }
+    .info-label { font-size: 0.68rem; letter-spacing: 0.24em; color: var(--stone); margin-bottom: 0.5rem; }
+    .info-value { font-family: 'Noto Serif TC', serif; font-size: 1rem; color: var(--deep); line-height: 1.7; }
+    .info-value a { color: var(--earth); text-decoration: none; }
+    .info-value a:hover { text-decoration: underline; }
+    .map-placeholder {
+      background: var(--sand); height: 220px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; margin-top: 2rem;
+      border: 1px solid rgba(200,184,154,0.3);
+      position: relative;
+    }
+    .map-placeholder::after { content: '花東地區'; position: absolute; bottom: 1rem; right: 1rem; font-size: 0.7rem; color: var(--stone); }
+
+    .contact-form { display: flex; flex-direction: column; gap: 1.5rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+    .form-group label { font-size: 0.72rem; letter-spacing: 0.16em; color: var(--muted); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      border: none; border-bottom: 1px solid rgba(200,184,154,0.5);
+      background: transparent; padding: 0.7rem 0;
+      font-size: 0.9rem; color: var(--deep);
+      font-family: 'Noto Sans TC', sans-serif;
+      outline: none; transition: border-color var(--trans);
+      -webkit-appearance: none; border-radius: 0;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-bottom-color: var(--earth); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-notice { font-size: 0.75rem; color: var(--muted); line-height: 1.6; padding: 1rem 1.2rem; background: rgba(200,184,154,0.12); border-left: 2px solid var(--stone); }
+    .form-success {
+      padding: 2rem; background: rgba(74,94,74,0.08);
+      border: 1px solid rgba(74,94,74,0.2);
+      text-align: center;
+      animation: heroFadeIn 0.5s ease;
+    }
+
+    /* ─── GALLERY ─── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .gallery-item {
+      aspect-ratio: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
+      cursor: pointer; transition: transform 0.3s ease;
+    }
+    .gallery-item:hover { transform: scale(1.04); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--deep); color: rgba(245,240,232,0.5);
+      padding: 3rem 5vw;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; color: var(--sand); }
+    .footer-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+    .footer-links a {
+      font-size: 0.72rem; letter-spacing: 0.14em; color: rgba(245,240,232,0.4);
+      text-decoration: none; cursor: pointer; transition: color var(--trans);
+    }
+    .footer-links a:hover { color: var(--stone); }
+    .footer-copy { font-size: 0.72rem; width: 100%; text-align: center; }
+
+    /* ─── MODAL ─── */
+    .overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(29,19,12,0.7); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      animation: overlayIn 0.3s ease; padding: 1rem;
+    }
+    @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--warm-white); max-width: 520px; width: 100%;
+      padding: 2.5rem; position: relative;
+      animation: modalSlide 0.4s cubic-bezier(0.4,0,0.2,1);
+      max-height: 90vh; overflow-y: auto;
+    }
+    @keyframes modalSlide { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-close { position: absolute; top: 1.2rem; right: 1.4rem; background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); }
+    .modal-title { font-family: 'Noto Serif TC', serif; font-size: 1.3rem; color: var(--deep); margin-bottom: 0.4rem; }
+    .modal-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 2rem; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .about-strip { grid-template-columns: 1fr; }
+      .about-visual { min-height: 200px; }
+      .contact-wrap { grid-template-columns: 1fr; }
+      .contact-info { position: static; }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .form-row { grid-template-columns: 1fr; }
+      .hero-title { font-size: clamp(2.4rem, 12vw, 4rem); }
+      section { padding: 4rem 5vw; }
+      .stats-row { gap: 1.5rem; }
+    }
+    @media (max-width: 420px) {
+      .rooms-grid { grid-template-columns: 1fr; }
+      .fac-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- NAVBAR -->
+  <nav :class="{ scrolled: scrolled }">
+    <div class="logo" @click="go('home')">
+      悠然山海
+      <span>Yūrán · Hualien &amp; Taitung</span>
+    </div>
+    <ul class="nav-links">
+      <li v-for="p in pages" :key="p.id">
+        <a href="#" :class="{ active: current === p.id }" @click.prevent="go(p.id)">{{ p.label }}</a>
+      </li>
+    </ul>
+    <button class="hamburger" :class="{ open: menuOpen }" @click="menuOpen = !menuOpen" aria-label="選單">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" :class="{ open: menuOpen }">
+    <a v-for="p in pages" :key="p.id" @click="go(p.id); menuOpen=false">{{ p.label }}</a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="page-wrap">
+    <transition name="fade" mode="out-in">
+
+      <!-- ══ HOME ══ -->
+      <div v-if="current === 'home'" key="home">
+
+        <section class="hero">
+          <div class="hero-bg"></div>
+          <div class="hero-content">
+            <p class="hero-eyebrow">花蓮 · 台東 · 山海之間</p>
+            <h1 class="hero-title">山與海的<br><em>悠然時光</em></h1>
+            <p class="hero-sub">遠離城市喧囂，沉浸在花東縱谷的純淨自然</p>
+            <button class="btn-primary" @click="go('rooms')">探索房型</button>
+          </div>
+          <div class="hero-scroll">Scroll</div>
+        </section>
+
+        <!-- Rooms Preview -->
+        <section style="background: var(--warm-white);">
+          <div class="rooms-intro">
+            <p class="section-label">精選房型</p>
+            <h2 class="section-title">為您打造的<br>靜謐空間</h2>
+            <p class="section-desc">每間客房以天然素材為主軸，融入花東在地美學，讓您在旅途中感受到家的溫暖與自然的呼吸。</p>
+          </div>
+          <div class="rooms-grid">
+            <div class="room-card" v-for="r in rooms" :key="r.id" @click="openBooking(r)">
+              <div class="room-img">
+                <div class="room-img-inner" :style="{ background: r.bg }">{{ r.emoji }}</div>
+              </div>
+              <div class="room-body">
+                <p class="room-type">{{ r.type }}</p>
+                <h3 class="room-name">{{ r.name }}</h3>
+                <p class="room-desc">{{ r.desc }}</p>
+                <div class="room-price">
+                  <span class="price-num">{{ r.price.toLocaleString() }}</span>
+                  <span class="price-unit">元 / 晚</span>
+                </div>
+                <div class="room-tags">
+                  <span class="tag" v-for="t in r.tags" :key="t">{{ t }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- About Strip -->
+        <div class="about-strip">
+          <div class="about-text">
+            <p class="section-label" style="color: rgba(200,184,154,0.6);">
+              <span style="display:inline-block;width:40px;height:1px;background:rgba(200,184,154,0.4);margin-right:1rem;vertical-align:middle;"></span>
+              關於我們
+            </p>
+            <h2 class="section-title" style="color:var(--sand);">十年匠心<br>山海之間</h2>
+            <p class="section-desc" style="color:rgba(245,240,232,0.65);max-width:100%;">悠然山海民宿自 2014 年開業，以花東縱谷為舞台，以真誠待客之道接待每一位旅人。我們相信，最好的旅行不是奔赴遠方，而是真正安住當下。</p>
+            <div class="stats-row">
+              <div class="stat"><span class="stat-num">10+</span><span class="stat-label">年誠摯接待</span></div>
+              <div class="stat"><span class="stat-num">5</span><span class="stat-label">種特色房型</span></div>
+              <div class="stat"><span class="stat-num">4.9</span><span class="stat-label">旅客評分</span></div>
+            </div>
+          </div>
+          <div class="about-visual">🌿</div>
+        </div>
+
+        <!-- Quick Facilities -->
+        <section style="background: var(--sand);">
+          <p class="section-label">設施一覽</p>
+          <h2 class="section-title">完善設施<br>盡享舒適</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:2.5rem;">
+            <div v-for="f in facilities.slice(0,6)" :key="f.name" style="display:flex;align-items:center;gap:0.6rem;padding:0.6rem 1.2rem;background:var(--warm-white);font-size:0.85rem;color:var(--muted);">
+              <span>{{ f.icon }}</span>{{ f.name }}
+            </div>
+          </div>
+          <div style="margin-top:2rem;">
+            <button class="btn-primary" @click="go('facilities')">查看所有設施</button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ══ ROOMS ══ -->
+      <div v-else-if="current === 'rooms'" key="rooms">
+        <section style="padding-top: 5rem;">
+          <div class="rooms-intro">
+            <p class="section-label">精選房型</p>
+            <h2 class="section-title">尋找您的<br>完美棲所</h2>
+            <p class="section-desc">五種風格迥異的房型，從簡約到奢華，從山景到海景，每一種都是精心之作。</p>
+          </div>
+          <div class="rooms-grid">
+            <div class="room-card" v-for="r in allRooms" :key="r.id" @click="openBooking(r)">
+              <div class="room-img">
+                <div class="room-img-inner" :style="{ background: r.bg }">{{ r.emoji }}</div>
+              </div>
+              <div class="room-body">
+                <p class="room-type">{{ r.type }}</p>
+                <h3 class="room-name">{{ r.name }}</h3>
+                <p class="room-desc">{{ r.desc }}</p>
+                <div class="room-price">
+                  <span class="price-num">{{ r.price.toLocaleString() }}</span>
+                  <span class="price-unit">元 / 晚</span>
+                </div>
+                <div class="room-tags">
+                  <span class="tag" v-for="t in r.tags" :key="t">{{ t }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section style="background: var(--sand); padding: 3rem 5vw;">
+          <div style="max-width:640px;">
+            <p class="section-label">預約說明</p>
+            <p style="font-size:0.88rem; color:var(--muted); line-height:2.2;">
+              · 入住時間：15:00 後 &nbsp;&nbsp; · 退房時間：11:00 前<br>
+              · 平日優惠方案請來電洽詢<br>
+              · 長住 3 晚以上享 9 折優惠<br>
+              · 攜帶寵物需事先告知（限指定房型）
+            </p>
+            <div style="margin-top:1.5rem;">
+              <button class="btn-primary" @click="go('contact')">聯繫預訂</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ══ FACILITIES ══ -->
+      <div v-else-if="current === 'facilities'" key="facilities">
+        <section>
+          <div style="max-width:640px; margin-bottom:4rem;">
+            <p class="section-label">民宿設施</p>
+            <h2 class="section-title">每一個細節<br>都是心意</h2>
+            <p class="section-desc">從兒童遊樂到烤肉派對，從廚房共享到自行車探索，我們提供讓旅行更豐富的一切。</p>
+          </div>
+          <div class="fac-grid">
+            <div class="fac-item" v-for="f in facilities" :key="f.name">
+              <div class="fac-icon">{{ f.icon }}</div>
+              <div class="fac-name">{{ f.name }}</div>
+              <div class="fac-desc">{{ f.desc }}</div>
+              <div class="fac-highlight">
+                <span class="fac-tag" v-for="h in f.highlights" :key="h">{{ h }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section style="background: var(--deep); padding: 4rem 5vw;">
+          <p style="font-size:0.68rem;letter-spacing:0.32em;color:rgba(200,184,154,0.5);margin-bottom:2rem;display:flex;align-items:center;gap:1rem;">
+            <span style="display:inline-block;width:40px;height:1px;background:rgba(200,184,154,0.3);"></span>
+            設施使用規範
+          </p>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:2rem;">
+            <div v-for="pol in policies" :key="pol.title" style="border-top:1px solid rgba(200,184,154,0.15); padding-top:1.2rem;">
+              <div style="font-family:'Noto Serif TC',serif; font-size:0.95rem; color:var(--stone); margin-bottom:0.6rem;">{{ pol.title }}</div>
+              <div style="font-size:0.82rem; color:rgba(245,240,232,0.55); line-height:1.8;">{{ pol.content }}</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ══ GALLERY ══ -->
+      <div v-else-if="current === 'gallery'" key="gallery">
+        <section>
+          <p class="section-label">相片集</p>
+          <h2 class="section-title">用影像訴說<br>花東之美</h2>
+          <p class="section-desc" style="margin-bottom:3rem;">每一幀畫面，都是花東大地給予旅人的禮物。</p>
+          <div class="gallery-grid">
+            <div class="gallery-item" v-for="g in gallery" :key="g.label" :style="{ background: g.bg }">
+              <span style="font-size:2.8rem;">{{ g.emoji }}</span>
+              <span style="font-size:0.72rem; letter-spacing:0.16em; color:rgba(61,43,31,0.55);">{{ g.label }}</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ══ CONTACT ══ -->
+      <div v-else-if="current === 'contact'" key="contact">
+        <section>
+          <div class="contact-wrap">
+            <div class="contact-info">
+              <p class="section-label">聯絡我們</p>
+              <h2 class="section-title">歡迎來訪<br>期待相遇</h2>
+              <div class="info-group">
+                <p class="info-label">地址</p>
+                <p class="info-value">花蓮縣壽豐鄉<br>山海路 168 號</p>
+              </div>
+              <div class="info-group">
+                <p class="info-label">電話</p>
+                <p class="info-value"><a href="tel:+886-38-123456">03-812-3456</a></p>
+              </div>
+              <div class="info-group">
+                <p class="info-label">Email</p>
+                <p class="info-value"><a href="mailto:hello@yuran-bb.com.tw">hello@yuran-bb.com.tw</a></p>
+              </div>
+              <div class="info-group">
+                <p class="info-label">營業時間</p>
+                <p class="info-value">全年無休<br>前台 08:00 – 22:00</p>
+              </div>
+              <div class="info-group">
+                <p class="info-label">交通</p>
+                <p class="info-value" style="font-size:0.85rem;">
+                  · 台鐵壽豐站 → 步行 12 分鐘<br>
+                  · 花蓮機場 → 車程約 25 分鐘<br>
+                  · 提供免費停車場
+                </p>
+              </div>
+              <div class="map-placeholder">🗺️</div>
+            </div>
+
+            <div>
+              <div v-if="formSent" class="form-success">
+                <div style="font-size:2rem; margin-bottom:0.8rem;">✉️</div>
+                <p style="font-family:'Noto Serif TC',serif; font-size:1.05rem; color:var(--forest); margin-bottom:0.4rem;">感謝您的來訊！</p>
+                <p style="font-size:0.85rem; color:var(--muted);">我們將在 24 小時內與您聯絡。</p>
+                <button class="btn-primary" style="margin-top:1.5rem;" @click="formSent=false">再次填寫</button>
+              </div>
+              <div v-else class="contact-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>姓名 *</label>
+                    <input type="text" v-model="form.name" placeholder="您的大名" />
+                  </div>
+                  <div class="form-group">
+                    <label>電話</label>
+                    <input type="tel" v-model="form.phone" placeholder="方便聯繫的電話" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Email *</label>
+                  <input type="email" v-model="form.email" placeholder="your@email.com" />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>入住日期</label>
+                    <input type="date" v-model="form.checkin" />
+                  </div>
+                  <div class="form-group">
+                    <label>退房日期</label>
+                    <input type="date" v-model="form.checkout" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>有興趣的房型</label>
+                  <select v-model="form.room">
+                    <option value="">請選擇</option>
+                    <option v-for="r in allRooms" :key="r.id" :value="r.name">{{ r.name }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>留言 / 特殊需求</label>
+                  <textarea v-model="form.message" placeholder="請告訴我們您的需求或問題…"></textarea>
+                </div>
+                <div class="form-notice">
+                  此表單僅供詢問使用，送出後不代表完成訂房。我們將以電話或 Email 確認細節並完成預約。
+                </div>
+                <div>
+                  <button class="btn-solid" @click="submitForm">送出詢問</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </transition>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">悠然山海</div>
+    <div class="footer-links">
+      <a v-for="p in pages" :key="p.id" @click="go(p.id)">{{ p.label }}</a>
+    </div>
+    <p class="footer-copy">© 2024 悠然山海民宿 · 花東 · 保留所有權利</p>
+  </footer>
+
+  <!-- BOOKING MODAL -->
+  <div class="overlay" v-if="bookingRoom" @click.self="bookingRoom=null">
+    <div class="modal">
+      <button class="modal-close" @click="bookingRoom=null">✕</button>
+      <p class="modal-title">{{ bookingRoom.name }}</p>
+      <p class="modal-sub">{{ bookingRoom.type }} · NT$ {{ bookingRoom.price.toLocaleString() }} / 晚</p>
+      <p style="font-size:0.88rem; color:var(--muted); line-height:1.9; margin-bottom:1.5rem;">{{ bookingRoom.desc }}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1.8rem;">
+        <span class="tag" v-for="t in bookingRoom.tags" :key="t">{{ t }}</span>
+      </div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <button class="btn-solid" @click="go('contact'); bookingRoom=null">立即詢問</button>
+        <button class="btn-primary" @click="bookingRoom=null">繼續瀏覽</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+const { createApp, ref, onMounted } = Vue;
+createApp({
+  setup() {
+    const current  = ref('home');
+    const menuOpen = ref(false);
+    const scrolled = ref(false);
+    const bookingRoom = ref(null);
+    const formSent = ref(false);
+    const form = ref({ name:'', phone:'', email:'', checkin:'', checkout:'', room:'', message:'' });
+
+    const pages = [
+      { id:'home',       label:'首頁'    },
+      { id:'rooms',      label:'精選房型' },
+      { id:'facilities', label:'民宿設施' },
+      { id:'gallery',    label:'相片集'  },
+      { id:'contact',    label:'聯絡我們' },
+    ];
+
+    const rooms = [
+      { id:1, type:'標準客房', name:'山嵐輕風房', desc:'以木質暖色調為主，透過大片落地窗引入縱谷微風，讓您在自然光線中甦醒，感受最純粹的花東早晨。', price:3200, emoji:'🌿', bg:'linear-gradient(135deg,#d4e8d4 0%,#b8d0b5 100%)', tags:['雙人床','山景','冷氣','免費 WiFi'] },
+      { id:2, type:'豪華海景房', name:'蔚藍海景房', desc:'坐擁太平洋無敵海景，以清晨的浪聲取代鬧鐘。房內精選天然石材浴缸，讓您在星空下享受頂級放鬆。', price:5800, emoji:'🌊', bg:'linear-gradient(135deg,#b8cce0 0%,#8fb5c8 100%)', tags:['King Bed','海景陽台','按摩浴缸','早餐'] },
+      { id:3, type:'特色套房', name:'樓中樓閣', desc:'融合日式禪意與台灣原住民元素，上層為臥榻區，下層為起居空間，是家庭旅遊或蜜月旅行的絕佳選擇。', price:7500, emoji:'🏮', bg:'linear-gradient(135deg,#e8d5c0 0%,#d4b896 100%)', tags:['兩層設計','4人入住','獨立客廳','廚房設備'] },
+    ];
+
+    const allRooms = [
+      ...rooms,
+      { id:4, type:'精緻單人房', name:'靜謐禪思房', desc:'專為獨行旅人設計的清靜空間，以枯山水圖騰為壁飾，配備單人榻榻米臥床，給予身心最深度的安撫。', price:2200, emoji:'🎋', bg:'linear-gradient(135deg,#e0ddd0 0%,#c8c4b0 100%)', tags:['榻榻米','單人','靜音區','茶具'] },
+      { id:5, type:'頂級套房', name:'雲端星辰套房', desc:'頂樓的私密帝王之選。270° 玻璃牆俯瞰山海，配備露天按摩池與私人管家服務，是本宿最高規格的奢華體驗。', price:12000, emoji:'✨', bg:'linear-gradient(135deg,#2d3a4a 0%,#4a5c6a 100%)', tags:['頂樓獨棟','露天池','私人管家','含早晚餐'] },
+    ];
+
+    const facilities = [
+      { icon:'🧒', name:'幼兒遊戲區',  desc:'設有安全軟墊、滑梯與積木角，父母可在旁放鬆，孩子盡情玩樂。專人定時消毒維護。',         highlights:['3–10歲適用','室內空調','安全軟墊'] },
+      { icon:'🍳', name:'共用廚房',    desc:'備有電磁爐、電鍋、烤箱與基本調味料，購入新鮮食材即可自炊，享受家的滋味。',               highlights:['全套炊具','調味料提供','24小時開放'] },
+      { icon:'🔥', name:'烤肉設備',    desc:'戶外庭院設有專業烤肉台，備有炭火與烤具，每日17:00後可預約使用，夜晚伴星光用餐。',       highlights:['需預約','炭火烤台','戶外庭院'] },
+      { icon:'🚲', name:'自行車租借',  desc:'提供7速登山自行車，沿193縣道騎行是體驗花東縱谷最美的方式，附贈地圖與水壺。',             highlights:['免費租借','附安全帽','路線推薦'] },
+      { icon:'☕', name:'公共交誼廳',  desc:'全日供應有機咖啡、花草茶與在地農家米做的小點，是旅人交流、閱讀的最佳場所。',             highlights:['全日開放','免費飲品','藏書300冊'] },
+      { icon:'🧖', name:'戶外泡湯區',  desc:'引入本地天然泉水，設有露天泡湯池，仰望星空泡湯是花東獨有的奢侈。分時段使用。',           highlights:['天然泉水','日落場/星空場','需預約'] },
+      { icon:'🌿', name:'有機菜園',    desc:'民宿後方設有小型有機菜園，歡迎旅人參與採摘體驗，晨間農活是最療癒的旅遊記憶。',           highlights:['可體驗採摘','無農藥','季節限定'] },
+      { icon:'📶', name:'高速網路',    desc:'全區覆蓋 Wi-Fi 6，下載速度達 500Mbps，遠端工作族與創作者的理想落腳地。',               highlights:['Wi-Fi 6','500Mbps','有線備用'] },
+      { icon:'🅿️', name:'免費停車',   desc:'寬敞停車場可停 12 輛，無需預約。電動車充電樁 2 座（需事先告知）。',                     highlights:['12個車位','全天候','EV充電樁'] },
+    ];
+
+    const policies = [
+      { title:'🏊 泡湯 / 戶外設施', content:'每時段限 6 人使用，請提前一日至前台預約。清晨 06:00–08:00 為靜音時段，請降低音量。' },
+      { title:'🐾 寵物政策',       content:'僅部分指定房型接受寵物入住（需事先告知），請自備寵物墊與餐具，共用區域請繫牽繩。' },
+      { title:'🚫 禁菸規定',       content:'全區（含房間、露台）禁止吸菸。如需吸菸請前往大門外指定區域，違者收取清潔費 NT$2,000。' },
+      { title:'🌙 安靜時間',       content:'22:00–07:00 為安靜時段，請調低電視音量，避免走廊交談。感謝配合讓其他旅客安心休息。' },
+    ];
+
+    const gallery = [
+      { emoji:'🌅', label:'日出東海岸', bg:'linear-gradient(135deg,#ffe4b5,#ffaa60)' },
+      { emoji:'🏔️', label:'中央山脈',   bg:'linear-gradient(135deg,#d4e8d4,#88aa88)' },
+      { emoji:'🌊', label:'太平洋浪',   bg:'linear-gradient(135deg,#b8d4e8,#5588aa)' },
+      { emoji:'🍃', label:'縱谷稻田',   bg:'linear-gradient(135deg,#c8e8b8,#88aa55)' },
+      { emoji:'🏡', label:'民宿全貌',   bg:'linear-gradient(135deg,#f0e8d8,#c8b898)' },
+      { emoji:'🌸', label:'四季花卉',   bg:'linear-gradient(135deg,#f0c8d8,#d88898)' },
+      { emoji:'🌙', label:'星空銀河',   bg:'linear-gradient(135deg,#1a2040,#3a4870)' },
+      { emoji:'🍽️', label:'在地料理',   bg:'linear-gradient(135deg,#e8d8c0,#b89870)' },
+      { emoji:'🛶', label:'溪流泛舟',   bg:'linear-gradient(135deg,#b8d8e8,#6898b8)' },
+    ];
+
+    function go(page) { current.value = page; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function openBooking(room) { bookingRoom.value = room; }
+    function submitForm() {
+      if (!form.value.name || !form.value.email) { alert('請填寫姓名與 Email。'); return; }
+      formSent.value = true;
+      form.value = { name:'', phone:'', email:'', checkin:'', checkout:'', room:'', message:'' };
+    }
+
+    onMounted(() => {
+      window.addEventListener('scroll', () => { scrolled.value = window.scrollY > 20; });
+    });
+
+    return { current, menuOpen, scrolled, bookingRoom, formSent, form, pages, rooms, allRooms, facilities, policies, gallery, go, openBooking, submitForm };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
